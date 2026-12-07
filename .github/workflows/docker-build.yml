@@ -50,14 +50,14 @@ jobs:
           import json
           with open('audit.json') as f:
               data = json.load(f)
-          # GHSA-g3hv-75wg-m249: minimatch 7.0.0~11.0.0 globparts 증폭 DoS.
-          # eslint 10.14 / typescript-eslint 8.72 가 minimatch ^10 에 고정돼 있어
-          # 범위 내 수정이 없고, npm 제안은 eslint 9 다운그레이드(breaking)뿐.
-          # 개발 도구 전용(번들 미포함)이고 패턴은 우리 eslint 설정에서만 와
-          # 외부 입력이 닿지 않음 → 예외 처리(2026-11-09). eslint 가 minimatch 11+
-          # 로 올라가면 Dependabot 갱신과 함께 이 예외를 지울 것.
+          # 예외 없음 (2026-12-07). 새 예외가 필요하면 사유·확인 날짜를 적고 ALLOWED 에 추가할 것.
+          # (2026-12-07 삭제: GHSA-g3hv-75wg-m249 minimatch — eslint 10.16 이 minimatch 11.0.10 사용)
           # (2026-11-09 삭제: GHSA-qwww-vcr4-c8h2 react-router — 업데이트로 해소)
-          ALLOWED = {'GHSA-g3hv-75wg-m249'}
+          # 참고: tar 는 package.json overrides 로 8.x 강제 — @capacitor/cli(9.1.0 까지)가
+          # tar ^7.5.3 에 묶여 있고 7.x 전체에 GHSA 20건. cli 는 자체 템플릿 압축 해제
+          # (extract({file, cwd}))에만 쓰며, tar 8.1.4 로 템플릿 5개를 풀어 시스템 tar 결과와
+          # 내용·권한이 같음을 확인. cli 가 tar 8 을 허용하면 overrides 를 지울 것.
+          ALLOWED = set()
           vulns = data.get('vulnerabilities', {})
           unexpected = []
           for name, v in vulns.items():
